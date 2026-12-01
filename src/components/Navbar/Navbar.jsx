@@ -1,9 +1,13 @@
 import { Link, NavLink } from "react-router";
 import logo from "../../assets/logo.png"
 import Cartwidget from "../Cartwidget/Cartwidget"
+import { useContext, useState } from 'react'
+import { AuthContext } from '../../context/AuthContext'
 import "./navbar.css";
 
 const Navbar = () => {
+  const { user, loading, logout } = useContext(AuthContext)
+  const [logoutError, setLogoutError] = useState('')
 
   const categories = [
     {
@@ -23,6 +27,15 @@ const Navbar = () => {
     }
   ];
 
+  const handleLogout = async () => {
+    setLogoutError('')
+
+    try {
+      await logout()
+    } catch {
+      setLogoutError('No se pudo cerrar la sesión. Intentá nuevamente.')
+    }
+  }
   return (
     <nav className="navbar">
       <Link to="" className="brand">
@@ -36,6 +49,26 @@ const Navbar = () => {
           ))
         }
       </ul>
+
+      {!loading && (
+        <div className="categories navbar-auth">
+          {user ? (
+            <>
+              <span>{user.email}</span>
+              <button className="category" type="button" onClick={handleLogout}>
+                Cerrar sesión
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login" className="category">Iniciar sesión</NavLink>
+              <NavLink to="/register" className="category">Registrate</NavLink>
+            </>
+          )}
+
+          {logoutError && <p role="alert">{logoutError}</p>}
+        </div>
+      )}
 
       <Cartwidget />
     </nav>

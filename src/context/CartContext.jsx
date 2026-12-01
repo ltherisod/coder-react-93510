@@ -1,24 +1,35 @@
-import { createContext, useState } from "react";
+import { createContext, useState, useEffect } from "react";
 
 //creamos el context de nuestro carrito
 const CartContext = createContext();
 
 const CartProvider = ({ children }) => {
-  const [cart, setCart] = useState([]);
+  const cartLocalStorage = JSON.parse(localStorage.getItem("cart-ecommerce"));
+  const [cart, setCart] = useState( cartLocalStorage ? cartLocalStorage : [] );
+
+  useEffect(()=> {
+    localStorage.setItem("cart-ecommerce", JSON.stringify(cart) );
+  }, [cart]);
 
   const addProductInCart = (newProduct) => {
     //si el producto se encuentra en el carrito, sumar sus cantidades
-
-    //caso contrario agregarlo como nuevo
-    setCart( [ ...cart, newProduct ] )
+    if (isInCart(newProduct.id)) {
+      const indexProduct = cart.findIndex(productCart => productCart.id === newProduct.id);
+      const newCart = [...cart];
+      newCart[indexProduct].quantity = newCart[indexProduct].quantity + newProduct.quantity;
+      setCart(newCart);
+    } else {
+      //caso contrario agregarlo como nuevo
+      setCart([...cart, newProduct])
+    }
   }
 
-  //  esta funcion debe devolver true si el producto ya se encuentra en el carrito
-  // .some
-  const isInCart = (productId) => {}
+  const isInCart = (productId) => {
+    return cart.some(productCart => productCart.id === productId);
+  }
 
   const deleteProductById = (productId) => {
-    const productsFiltered = cart.filter( (productCart) => productCart.id !== productId );
+    const productsFiltered = cart.filter((productCart) => productCart.id !== productId);
     setCart(productsFiltered);
   }
 
@@ -27,14 +38,18 @@ const CartProvider = ({ children }) => {
   }
 
   const totalQuantity = () => {
-    const quantity = cart.reduce( (total, productCart) => total + productCart.quantity , 0);
+    const quantity = cart.reduce((total, productCart) => total + productCart.quantity, 0);
     return quantity;
   }
 
+  const totalPrice = () => {
+    return cart.reduce((total, productCart) => total + (productCart.price * productCart.quantity), 0);
+  };
+
   console.log(cart)
 
-  return(
-    <CartContext.Provider value={ { cart, addProductInCart, deleteProductById, deleteCart, totalQuantity } } >
+  return (
+    <CartContext.Provider value={{ cart, addProductInCart, deleteProductById, deleteCart, totalQuantity, totalPrice, isInCart }} >
       {children}
     </CartContext.Provider>
   )

@@ -61,3 +61,36 @@
   color: rgb(216, 216, 216);
   text-decoration: none;
 }
+
+.navbar-auth {
+  align-items: center;
+  position: relative;
+}
+
+.navbar-auth .category {
+  box-sizing: border-box;
+}
+
+.navbar-auth button {
+  background: transparent;
+  border: 0;
+  font: inherit;
+}
+
+.navbar-auth span {
+  max-width: 20ch;
+  padding: 0 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: rgb(189, 189, 189);
+}
+
+.navbar-auth [role="alert"] {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #ffb4b4;
+}

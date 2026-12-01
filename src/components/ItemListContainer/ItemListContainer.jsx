@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import ItemList from "../ItemList/ItemList"
 import { useParams } from "react-router";
-import { getProducts } from "../../mocks/asyncMock";
 import Loading from "../Loading/Loading";
 
 import "./itemlistcontainer.css";
+import { db } from "../../service/firebase.js";
+import { getDocs, collection, query, where } from "firebase/firestore";
 
 const ItemListContainer = ({ greeting }) => {
   const { type } = useParams();
@@ -16,14 +17,20 @@ const ItemListContainer = ({ greeting }) => {
   useEffect(() => {
     setIsLoading(true);
 
-    getProducts()
-      .then((data) => {
-        if (type) {
-          const filteredProducts = data.filter((product) => product.category === type);
-          setProducts(filteredProducts);
-        } else {
-          setProducts(data);
-        }
+    const productsRef = collection(db, "products");
+    const productsQuery = type
+      ? query(productsRef, where("category", "==", type))
+      : productsRef;
+
+    getDocs(productsQuery)
+      .then((dataDb) => {
+        const data = dataDb.docs.map((productDb) => {
+          return {
+            id: productDb.id,
+            ...productDb.data()
+          }
+        })
+        setProducts(data);
       })
       .catch((errorMessage) => setError(errorMessage))
       .finally(() => setIsLoading(false))
